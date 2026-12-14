@@ -875,6 +875,14 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      # setup-php adds the ondrej/php PPA, whose Release file changed its Label to
+      # "PPA for PHP (deprecated)". apt refuses that change unless it is accepted once,
+      # so Playwright's own apt-get update (--with-deps) would fail without this step.
+      - name: Accept changed apt repository metadata
+        run: |
+          SUDO=$(command -v sudo || true)
+          $SUDO apt-get update --allow-releaseinfo-change
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
