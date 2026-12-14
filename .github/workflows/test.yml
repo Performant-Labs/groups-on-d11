@@ -79,6 +79,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect the GridOps host package cache
+        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
+        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
+        shell: bash
+        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
+
       - name: Set up PHP ${{ env.PHP_VERSION }}
         uses: shivammathur/setup-php@v2
         with:
@@ -93,6 +99,7 @@ jobs:
 
       - name: Cache Composer packages
         uses: actions/cache@v4
+        if: ${{ env.GRIDOPS_HOST_CACHE != 'on' }}
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
@@ -194,6 +201,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect the GridOps host package cache
+        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
+        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
+        shell: bash
+        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
+
       - name: Set up PHP ${{ env.PHP_VERSION }}
         uses: shivammathur/setup-php@v2
         with:
@@ -208,6 +221,7 @@ jobs:
 
       - name: Cache Composer packages
         uses: actions/cache@v4
+        if: ${{ env.GRIDOPS_HOST_CACHE != 'on' }}
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
@@ -331,6 +345,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect the GridOps host package cache
+        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
+        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
+        shell: bash
+        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
+
       - name: Set up PHP ${{ env.PHP_VERSION }}
         uses: shivammathur/setup-php@v2
         with:
@@ -345,6 +365,7 @@ jobs:
 
       - name: Cache Composer packages
         uses: actions/cache@v4
+        if: ${{ env.GRIDOPS_HOST_CACHE != 'on' }}
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
@@ -547,6 +568,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Detect the GridOps host package cache
+        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
+        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
+        shell: bash
+        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
+
       - name: Set up PHP ${{ env.PHP_VERSION }}
         uses: shivammathur/setup-php@v2
         with:
@@ -566,6 +593,7 @@ jobs:
 
       - name: Cache Composer packages
         uses: actions/cache@v4
+        if: ${{ env.GRIDOPS_HOST_CACHE != 'on' }}
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-php${{ env.PHP_VERSION }}-${{ hashFiles('composer.lock') }}
@@ -837,6 +865,7 @@ jobs:
 
       - name: Cache Playwright browsers
         uses: actions/cache@v4
+        if: ${{ env.GRIDOPS_HOST_CACHE != 'on' }}
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
@@ -845,6 +874,14 @@ jobs:
 
       - name: Install Node dependencies
         run: npm ci
+
+      # setup-php adds the ondrej/php PPA, whose Release file changed its Label to
+      # "PPA for PHP (deprecated)". apt refuses that change unless it is accepted once,
+      # so Playwright's own apt-get update (--with-deps) would fail without this step.
+      - name: Accept changed apt repository metadata
+        run: |
+          SUDO=$(command -v sudo || true)
+          $SUDO apt-get update --allow-releaseinfo-change
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
