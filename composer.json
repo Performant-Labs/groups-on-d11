@@ -24,7 +24,7 @@
         "drupal/flag": "^4.0",
         "drupal/geofield": "^10.3",
         "drupal/geofield_map": "^11.1",
-        "drupal/group": "4.0.x-dev",
+        "drupal/group": "^4.0",
         "drupal/masquerade": "^2.2",
         "drupal/message": "^1.8",
         "drupal/message_notify": "^1.5",
