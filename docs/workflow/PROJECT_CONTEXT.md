@@ -73,7 +73,7 @@ bash scripts/ci/assemble-config.sh    # docs/groups/modules/do_* -> web/modules/
    `getByLabel(/…/)` can strict-mode-collide on a seeded page.
 
 ## Foundation
-Drupal 11 + `drupal/group` 4.0.x-dev (Group module, NOT Organic Groups). Group entities, group roles as
+Drupal 11 + `drupal/group` 4.0 (the 4.0.0 release, from its dist zip) (Group module, NOT Organic Groups). Group entities, group roles as
 the permission mechanism, a customized `group_membership` relationship. MVP visibility model = two axes:
 visibility (public/unlisted/private) + join_policy (open/request).
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cef6ad56caf5a0b58307cd3d2b5d8629",
+    "content-hash": "96483ab9ba7d37861f34164164c11e57",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -1604,29 +1604,32 @@
         },
         {
             "name": "drupal/group",
-            "version": "dev-4.0.x",
+            "version": "4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://git.drupalcode.org/project/group.git",
-                "reference": "10d53580a686809a740c865531b35587eb9c1939"
+                "reference": "4.0.0"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://ftp.drupal.org/files/projects/group-4.0.0.zip",
+                "reference": "4.0.0",
+                "shasum": "27188ed71cf963409ec0f3857be6eea9f44b1c74"
             },
             "require": {
-                "drupal/core": "^11.2"
+                "drupal/core": "^11.4 || ^12"
             },
             "require-dev": {
                 "jangregor/phpstan-prophecy": "^2.0"
             },
             "type": "drupal-module",
             "extra": {
-                "branch-alias": {
-                    "dev-4.0.x": "4.0.x-dev"
-                },
                 "drupal": {
-                    "version": "4.0.0-alpha1+13-dev",
-                    "datestamp": "1783084724",
+                    "version": "4.0.0",
+                    "datestamp": "1797256183",
                     "security-coverage": {
-                        "status": "not-covered",
-                        "message": "Dev releases are not covered by Drupal security advisories."
+                        "status": "covered",
+                        "message": "Covered by Drupal's security advisory policy"
                     }
                 }
             },
@@ -1647,10 +1650,15 @@
             ],
             "description": "This module allows you to group users, content and other entities",
             "homepage": "http://drupal.org/project/group",
+            "keywords": [
+                "Access control",
+                "Actively maintained"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/group",
                 "issues": "https://drupal.org/project/issues/group"
-            }
+            },
+            "published-time": "2026-12-14T13:49:23+00:00"
         },
         {
             "name": "drupal/masquerade",
@@ -12895,9 +12903,7 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "drupal/group": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {},
