@@ -100,9 +100,12 @@ jobs:
           set -euo pipefail
           php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
             || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          # php -m is read once: piping it into grep -q under pipefail would fail a found
+          # extension whenever grep exits before php finishes writing.
+          modules=$(php -m)
           missing=""
           for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
-            php -m | grep -qixF "$extension" || missing="$missing $extension"
+            grep -qixF "$extension" <<< "$modules" || missing="$missing $extension"
           done
           [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
           php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
@@ -237,9 +240,12 @@ jobs:
           set -euo pipefail
           php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
             || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          # php -m is read once: piping it into grep -q under pipefail would fail a found
+          # extension whenever grep exits before php finishes writing.
+          modules=$(php -m)
           missing=""
           for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
-            php -m | grep -qixF "$extension" || missing="$missing $extension"
+            grep -qixF "$extension" <<< "$modules" || missing="$missing $extension"
           done
           [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
           php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
@@ -396,9 +402,12 @@ jobs:
           set -euo pipefail
           php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
             || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          # php -m is read once: piping it into grep -q under pipefail would fail a found
+          # extension whenever grep exits before php finishes writing.
+          modules=$(php -m)
           missing=""
           for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
-            php -m | grep -qixF "$extension" || missing="$missing $extension"
+            grep -qixF "$extension" <<< "$modules" || missing="$missing $extension"
           done
           [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
           php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
@@ -634,9 +643,12 @@ jobs:
           set -euo pipefail
           php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
             || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          # php -m is read once: piping it into grep -q under pipefail would fail a found
+          # extension whenever grep exits before php finishes writing.
+          modules=$(php -m)
           missing=""
           for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
-            php -m | grep -qixF "$extension" || missing="$missing $extension"
+            grep -qixF "$extension" <<< "$modules" || missing="$missing $extension"
           done
           [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
           php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
