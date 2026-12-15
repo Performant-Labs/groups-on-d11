@@ -10,6 +10,37 @@
     },
     "repositories": [
         {
+            "type": "package",
+            "package": {
+                "name": "drupal/group",
+                "version": "dev-4.0.x",
+                "type": "drupal-module",
+                "source": {
+                    "type": "git",
+                    "url": "https://git.drupalcode.org/project/group.git",
+                    "reference": "10d53580a686809a740c865531b35587eb9c1939"
+                },
+                "dist": {
+                    "type": "zip",
+                    "url": "https://git.drupalcode.org/project/group/-/archive/10d53580a686809a740c865531b35587eb9c1939/group-10d53580a686809a740c865531b35587eb9c1939.zip",
+                    "reference": "10d53580a686809a740c865531b35587eb9c1939",
+                    "shasum": ""
+                },
+                "require": {
+                    "drupal/core": "^11.2"
+                },
+                "extra": {
+                    "branch-alias": {
+                        "dev-4.0.x": "4.0.x-dev"
+                    }
+                },
+                "license": [
+                    "GPL-2.0-or-later"
+                ],
+                "description": "This module allows you to group users, content and other entities"
+            }
+        },
+        {
             "type": "composer",
             "url": "https://packages.drupal.org/8"
         }
