@@ -54,6 +54,11 @@ jobs:
         username: ${{ secrets.HARBOR_USERNAME }}
         password: ${{ secrets.HARBOR_PASSWORD }}
       options: --user root
+      # The GridOps host caches (see "Use the GridOps host caches" below). On a
+      # machine without them, Docker makes both folders empty and nothing changes.
+      volumes:
+        - /var/lib/gridops-agent/package-cache:/gridops-cache
+        - /var/lib/gridops-agent/container-job:/gridops-host:ro
 
     services:
       mysql:
@@ -76,22 +81,32 @@ jobs:
       SYMFONY_DEPRECATIONS_HELPER: 'disabled'
 
     steps:
+      - name: Use the GridOps host caches
+        # On a GridOps machine, env.sh prints the host package cache's variables
+        # (Composer, npm) and, while the machine's Git cache answers, the git
+        # configuration that serves checkout from it; GRIDOPS_HOST_CACHE=on then
+        # gates off the GitHub Actions caches below, which only cost uplink time
+        # there. Anywhere else env.sh is missing and the gate is off.
+        shell: bash
+        run: bash /gridops-host/env.sh >> "$GITHUB_ENV" 2>/dev/null || echo "GRIDOPS_HOST_CACHE=off" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Detect the GridOps host package cache
-        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
-        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
-        shell: bash
-        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
-
-      - name: Set up PHP ${{ env.PHP_VERSION }}
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          extensions: gd, pdo_mysql, mysqli, mbstring, xml, dom, curl, gmp, bcmath, intl, opcache, zip
-          coverage: none
-          ini-values: memory_limit=-1
+      - name: Check the image's PHP ${{ env.PHP_VERSION }}
+        # The runner image ships PHP, Composer and every extension these jobs
+        # need, so no setup-php download. Fail early if an image bump changes that.
+        run: |
+          set -euo pipefail
+          php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
+            || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          missing=""
+          for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
+            php -m | grep -qixF "$extension" || missing="$missing $extension"
+          done
+          [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
+          php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
+          composer --version 2>/dev/null
 
       - name: Get Composer cache directory
         id: composer-cache
@@ -180,6 +195,11 @@ jobs:
         username: ${{ secrets.HARBOR_USERNAME }}
         password: ${{ secrets.HARBOR_PASSWORD }}
       options: --user root
+      # The GridOps host caches (see "Use the GridOps host caches" below). On a
+      # machine without them, Docker makes both folders empty and nothing changes.
+      volumes:
+        - /var/lib/gridops-agent/package-cache:/gridops-cache
+        - /var/lib/gridops-agent/container-job:/gridops-host:ro
 
     services:
       mysql:
@@ -198,22 +218,32 @@ jobs:
       DRUPAL_DB_URL: 'mysql://root:root@mysql:3306/drupal'
 
     steps:
+      - name: Use the GridOps host caches
+        # On a GridOps machine, env.sh prints the host package cache's variables
+        # (Composer, npm) and, while the machine's Git cache answers, the git
+        # configuration that serves checkout from it; GRIDOPS_HOST_CACHE=on then
+        # gates off the GitHub Actions caches below, which only cost uplink time
+        # there. Anywhere else env.sh is missing and the gate is off.
+        shell: bash
+        run: bash /gridops-host/env.sh >> "$GITHUB_ENV" 2>/dev/null || echo "GRIDOPS_HOST_CACHE=off" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Detect the GridOps host package cache
-        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
-        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
-        shell: bash
-        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
-
-      - name: Set up PHP ${{ env.PHP_VERSION }}
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          extensions: gd, pdo_mysql, mysqli, mbstring, xml, dom, curl, gmp, bcmath, intl, opcache, zip
-          coverage: none
-          ini-values: memory_limit=-1
+      - name: Check the image's PHP ${{ env.PHP_VERSION }}
+        # The runner image ships PHP, Composer and every extension these jobs
+        # need, so no setup-php download. Fail early if an image bump changes that.
+        run: |
+          set -euo pipefail
+          php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
+            || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          missing=""
+          for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
+            php -m | grep -qixF "$extension" || missing="$missing $extension"
+          done
+          [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
+          php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
+          composer --version 2>/dev/null
 
       - name: Get Composer cache directory
         id: composer-cache
@@ -317,6 +347,11 @@ jobs:
         username: ${{ secrets.HARBOR_USERNAME }}
         password: ${{ secrets.HARBOR_PASSWORD }}
       options: --user root
+      # The GridOps host caches (see "Use the GridOps host caches" below). On a
+      # machine without them, Docker makes both folders empty and nothing changes.
+      volumes:
+        - /var/lib/gridops-agent/package-cache:/gridops-cache
+        - /var/lib/gridops-agent/container-job:/gridops-host:ro
 
     services:
       mysql:
@@ -342,22 +377,32 @@ jobs:
       SYMFONY_DEPRECATIONS_HELPER: 'disabled'
 
     steps:
+      - name: Use the GridOps host caches
+        # On a GridOps machine, env.sh prints the host package cache's variables
+        # (Composer, npm) and, while the machine's Git cache answers, the git
+        # configuration that serves checkout from it; GRIDOPS_HOST_CACHE=on then
+        # gates off the GitHub Actions caches below, which only cost uplink time
+        # there. Anywhere else env.sh is missing and the gate is off.
+        shell: bash
+        run: bash /gridops-host/env.sh >> "$GITHUB_ENV" 2>/dev/null || echo "GRIDOPS_HOST_CACHE=off" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Detect the GridOps host package cache
-        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
-        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
-        shell: bash
-        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
-
-      - name: Set up PHP ${{ env.PHP_VERSION }}
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          extensions: gd, pdo_mysql, mysqli, mbstring, xml, dom, curl, gmp, bcmath, intl, opcache, zip
-          coverage: none
-          ini-values: memory_limit=-1
+      - name: Check the image's PHP ${{ env.PHP_VERSION }}
+        # The runner image ships PHP, Composer and every extension these jobs
+        # need, so no setup-php download. Fail early if an image bump changes that.
+        run: |
+          set -euo pipefail
+          php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
+            || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          missing=""
+          for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
+            php -m | grep -qixF "$extension" || missing="$missing $extension"
+          done
+          [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
+          php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
+          composer --version 2>/dev/null
 
       - name: Get Composer cache directory
         id: composer-cache
@@ -546,6 +591,11 @@ jobs:
         username: ${{ secrets.HARBOR_USERNAME }}
         password: ${{ secrets.HARBOR_PASSWORD }}
       options: --user root
+      # The GridOps host caches (see "Use the GridOps host caches" below). On a
+      # machine without them, Docker makes both folders empty and nothing changes.
+      volumes:
+        - /var/lib/gridops-agent/package-cache:/gridops-cache
+        - /var/lib/gridops-agent/container-job:/gridops-host:ro
 
     services:
       mysql:
@@ -565,22 +615,32 @@ jobs:
       BASE_URL: 'http://127.0.0.1:8080'
 
     steps:
+      - name: Use the GridOps host caches
+        # On a GridOps machine, env.sh prints the host package cache's variables
+        # (Composer, npm) and, while the machine's Git cache answers, the git
+        # configuration that serves checkout from it; GRIDOPS_HOST_CACHE=on then
+        # gates off the GitHub Actions caches below, which only cost uplink time
+        # there. Anywhere else env.sh is missing and the gate is off.
+        shell: bash
+        run: bash /gridops-host/env.sh >> "$GITHUB_ENV" 2>/dev/null || echo "GRIDOPS_HOST_CACHE=off" >> "$GITHUB_ENV"
+
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Detect the GridOps host package cache
-        # GridOps hosts with GRIDOPS_HOST_CACHE=on serve installs from a shared host cache, so a
-        # GitHub Actions cache only costs uplink time there; the cache steps below are gated on this.
-        shell: bash
-        run: echo "GRIDOPS_HOST_CACHE=${GRIDOPS_HOST_CACHE:-off}" >> "$GITHUB_ENV"
-
-      - name: Set up PHP ${{ env.PHP_VERSION }}
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ env.PHP_VERSION }}
-          extensions: gd, pdo_mysql, mysqli, mbstring, xml, dom, curl, gmp, bcmath, intl, opcache, zip
-          coverage: none
-          ini-values: memory_limit=-1
+      - name: Check the image's PHP ${{ env.PHP_VERSION }}
+        # The runner image ships PHP, Composer and every extension these jobs
+        # need, so no setup-php download. Fail early if an image bump changes that.
+        run: |
+          set -euo pipefail
+          php -r 'exit(PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION === getenv("PHP_VERSION") ? 0 : 1);' \
+            || { php -v; echo "the image's PHP is not $PHP_VERSION" >&2; exit 1; }
+          missing=""
+          for extension in gd pdo_mysql mysqli mbstring xml dom curl gmp bcmath intl "Zend OPcache" zip; do
+            php -m | grep -qixF "$extension" || missing="$missing $extension"
+          done
+          [ -z "$missing" ] || { echo "the image's PHP lacks:$missing" >&2; exit 1; }
+          php -r 'exit(ini_get("memory_limit") === "-1" ? 0 : 1);' || echo 'memory_limit=-1' > "$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')/99-ci.ini"
+          composer --version 2>/dev/null
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
